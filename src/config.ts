@@ -1,0 +1,40 @@
+import { z } from 'zod';
+
+const NodeEnvSchema = z.enum(['development', 'test', 'production']).default('development');
+const LogLevelSchema = z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info');
+
+const ConfigSchema = z.object({
+  NODE_ENV: NodeEnvSchema,
+  PORT: z.coerce.number().int().positive().default(8080),
+  LOG_LEVEL: LogLevelSchema,
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((s) =>
+      s
+        .split(',')
+        .map((o) => o.trim())
+        .filter(Boolean),
+    ),
+  GOOGLE_CLOUD_PROJECT: z.string().optional(),
+  K_SERVICE: z.string().optional(),
+});
+
+export type Config = z.infer<typeof ConfigSchema>;
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = ConfigSchema.safeParse(env);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `  - ${issue.path.join('.')}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Invalid environment configuration:\n${issues}`);
+  }
+  return parsed.data;
+}
+
+export const config: Config = loadConfig();
+
+export function isRunningOnCloudRun(c: Config = config): boolean {
+  return Boolean(c.K_SERVICE);
+}

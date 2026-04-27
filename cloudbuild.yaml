@@ -1,0 +1,66 @@
+# Triggered on push to `production`. Builds the image, pushes to Artifact
+# Registry, and deploys to Cloud Run.
+#
+# Substitution variables (set in the Cloud Build trigger UI; defaults below
+# can be overridden per project):
+#   _REGION              GCP region (default: us-central1)
+#   _AR_REPO             Artifact Registry repository name
+#   _SERVICE             Cloud Run service name
+#   _SERVICE_ACCOUNT     Cloud Run runtime service account email
+#
+# Secrets referenced via --set-secrets MUST exist in Secret Manager and the
+# runtime service account MUST have roles/secretmanager.secretAccessor for them.
+
+substitutions:
+  _REGION: us-central1
+  _AR_REPO: cloud-run-starter
+  _SERVICE: cloud-run-starter
+  _SERVICE_ACCOUNT: cloud-run-starter@${PROJECT_ID}.iam.gserviceaccount.com
+
+steps:
+  - id: docker-build
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+      - --tag=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:latest
+      - .
+
+  - id: docker-push
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --service-account=${_SERVICE_ACCOUNT}
+      - --port=8080
+      - --memory=512Mi
+      - --cpu=1
+      - --concurrency=80
+      - --timeout=300s
+      - --min-instances=0
+      - --max-instances=10
+      - >-
+        --set-env-vars=NODE_ENV=production,LOG_LEVEL=info,CORS_ORIGINS=
+      # Add secret references here as you introduce them. Example:
+      # --set-secrets=STRIPE_API_KEY=stripe-api-key:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
