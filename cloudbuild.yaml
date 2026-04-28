@@ -54,8 +54,7 @@ steps:
       - --max-instances=10
       - >-
         --set-env-vars=NODE_ENV=production,LOG_LEVEL=info,CORS_ORIGINS=
-      # Add secret references here as you introduce them. Example:
-      # --set-secrets=STRIPE_API_KEY=stripe-api-key:latest
+      - --set-secrets=API_KEYS=api-keys:latest
 
 images:
   - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}:${SHORT_SHA}

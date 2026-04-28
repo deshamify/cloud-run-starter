@@ -2,6 +2,7 @@ import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { config } from './config.js';
+import { auth } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFound } from './middleware/notFound.js';
 import { requestContext } from './middleware/requestContext.js';
@@ -14,6 +15,7 @@ export function createApp(): Express {
   app.set('trust proxy', true);
 
   app.use(requestContext);
+  app.use(auth);
   app.use(helmet());
 
   const corsOrigins =

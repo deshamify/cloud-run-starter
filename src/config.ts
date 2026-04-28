@@ -18,6 +18,18 @@ const ConfigSchema = z.object({
     ),
   GOOGLE_CLOUD_PROJECT: z.string().optional(),
   K_SERVICE: z.string().optional(),
+  API_KEYS: z
+    .string()
+    .default('')
+    .transform((s) =>
+      s
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean),
+    )
+    .refine((keys) => process.env.NODE_ENV !== 'production' || keys.length > 0, {
+      message: 'API_KEYS must be set in production',
+    }),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;
