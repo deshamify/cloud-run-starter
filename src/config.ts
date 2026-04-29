@@ -30,6 +30,19 @@ const ConfigSchema = z.object({
     .refine((keys) => process.env.NODE_ENV !== 'production' || keys.length > 0, {
       message: 'API_KEYS must be set in production',
     }),
+  OPENAI_API_KEY: z
+    .string()
+    .default('')
+    .refine((v) => process.env.NODE_ENV !== 'production' || v.length > 0, {
+      message: 'OPENAI_API_KEY must be set in production',
+    }),
+  OPENAI_VECTOR_STORE_ID: z
+    .string()
+    .default('')
+    .refine((v) => process.env.NODE_ENV !== 'production' || v.length > 0, {
+      message: 'OPENAI_VECTOR_STORE_ID must be set in production',
+    }),
+  OPENAI_MODEL: z.string().default('gpt-4o-mini'),
 });
 
 export type Config = z.infer<typeof ConfigSchema>;

@@ -1070,6 +1070,7 @@ __metadata:
     dotenv: "npm:^16.4.5"
     express: "npm:^5.0.1"
     helmet: "npm:^8.0.0"
+    openai: "npm:^6.35.0"
     pino: "npm:^9.5.0"
     pino-pretty: "npm:^11.3.0"
     supertest: "npm:^7.0.0"
@@ -2011,6 +2012,23 @@ __metadata:
   dependencies:
     wrappy: "npm:1"
   checksum: 10c0/5d48aca287dfefabd756621c5dfce5c91a549a93e9fdb7b8246bc4c4790aa2ec17b34a260530474635147aeb631a2dcc8b32c613df0675f96041cbb8244517d0
+  languageName: node
+  linkType: hard
+
+"openai@npm:^6.35.0":
+  version: 6.35.0
+  resolution: "openai@npm:6.35.0"
+  peerDependencies:
+    ws: ^8.18.0
+    zod: ^3.25 || ^4.0
+  peerDependenciesMeta:
+    ws:
+      optional: true
+    zod:
+      optional: true
+  bin:
+    openai: bin/cli
+  checksum: 10c0/b5be8c9c26b8991bc06e94d2de9ec046d7e8497f3828f8ff3cd7796cfd5e39e464a52afa2f4959003183e61a909c6ee261ca4380a61cb1f2e9a56629058314ed
   languageName: node
   linkType: hard
 
