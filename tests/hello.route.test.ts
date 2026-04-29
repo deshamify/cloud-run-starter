@@ -16,6 +16,7 @@ describe('GET /api/hello', () => {
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
     process.env.LOG_LEVEL = 'fatal';
+    process.env.API_KEYS = 'test-key';
     const { createApp } = await import('../src/app.js');
     app = createApp();
   });
@@ -25,7 +26,9 @@ describe('GET /api/hello', () => {
   });
 
   it('returns a greeting using the name query param', async () => {
-    const response = await request(app).get('/api/hello?name=Sitar');
+    const response = await request(app)
+      .get('/api/hello?name=Sitar')
+      .set('Authorization', 'Bearer test-key');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
@@ -35,7 +38,9 @@ describe('GET /api/hello', () => {
   });
 
   it('falls back to "world" when name is omitted', async () => {
-    const response = await request(app).get('/api/hello');
+    const response = await request(app)
+      .get('/api/hello')
+      .set('Authorization', 'Bearer test-key');
 
     expect(response.status).toBe(200);
     expect(response.body.greeting).toBe('Hello, world!');
@@ -44,7 +49,9 @@ describe('GET /api/hello', () => {
   it('returns 400 when name is too long', async () => {
     const longName = 'a'.repeat(65);
 
-    const response = await request(app).get(`/api/hello?name=${longName}`);
+    const response = await request(app)
+      .get(`/api/hello?name=${longName}`)
+      .set('Authorization', 'Bearer test-key');
 
     expect(response.status).toBe(400);
     expect(response.body.error.message).toBe('Invalid query parameters');
@@ -60,7 +67,9 @@ describe('GET /api/hello', () => {
   });
 
   it('returns 404 with structured error for unknown routes', async () => {
-    const response = await request(app).get('/api/does-not-exist');
+    const response = await request(app)
+      .get('/api/does-not-exist')
+      .set('Authorization', 'Bearer test-key');
 
     expect(response.status).toBe(404);
     expect(response.body.error.message).toContain('Route not found');
