@@ -38,9 +38,7 @@ describe('GET /api/hello', () => {
   });
 
   it('falls back to "world" when name is omitted', async () => {
-    const response = await request(app)
-      .get('/api/hello')
-      .set('Authorization', 'Bearer test-key');
+    const response = await request(app).get('/api/hello').set('Authorization', 'Bearer test-key');
 
     expect(response.status).toBe(200);
     expect(response.body.greeting).toBe('Hello, world!');

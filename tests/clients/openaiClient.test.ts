@@ -11,17 +11,13 @@ const logger = Object.assign(pino({ level: 'silent' }), {
 }) as AppLogger;
 
 describe.skipIf(!hasCredentials)('openaiClient', () => {
-  it(
-    'search returns a non-empty string',
-    { timeout: 30_000 },
-    async () => {
-      const client = createOpenAIClient({ logger });
-      const result = await client.search(
-        'Answer based on the provided documents.',
-        'What is this document about?',
-      );
-      expect(typeof result).toBe('string');
-      expect(result.length).toBeGreaterThan(0);
-    },
-  );
+  it('search returns a non-empty string', { timeout: 30_000 }, async () => {
+    const client = createOpenAIClient({ logger });
+    const result = await client.search(
+      'Answer based on the provided documents.',
+      'What is this document about?',
+    );
+    expect(typeof result).toBe('string');
+    expect(result.length).toBeGreaterThan(0);
+  });
 });
