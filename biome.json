@@ -24,6 +24,6 @@
     }
   },
   "files": {
-    "ignore": ["dist", "node_modules", ".yarn"]
+    "ignore": ["dist", "node_modules", ".yarn", ".claude"]
   }
 }

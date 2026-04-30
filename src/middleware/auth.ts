@@ -8,7 +8,8 @@ const OPEN_PATHS = new Set(['/health']);
 
 export function auth(req: Request, _res: Response, next: NextFunction): void {
   if (OPEN_PATHS.has(req.path)) {
-    return next();
+    next();
+    return;
   }
 
   const header = req.headers.authorization;
