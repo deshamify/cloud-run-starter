@@ -28,7 +28,10 @@ const transport = isRunningOnCloudRun()
       options: { colorize: true, translateTime: 'SYS:HH:MM:ss.l', ignore: 'pid,hostname' },
     });
 
-const baseLogger = pino(baseOptions, transport);
+const destination =
+  process.env.NODE_ENV === 'test' ? pino.destination({ dest: 2, sync: true }) : undefined;
+
+const baseLogger = destination ? pino(baseOptions, destination) : pino(baseOptions, transport);
 
 export interface AppLogger extends PinoLogger {
   event(eventType: string, payload?: Record<string, unknown>, message?: string): void;
